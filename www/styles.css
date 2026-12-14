@@ -13,3 +13,51 @@ p {
   text-align: center;
   border-top-width: 1;
 }
+
+.tab-pane p {
+  line-height: 1.6;
+}
+
+.tab-pane p img {
+  max-width: 100%;
+  height: auto;
+}
+
+#tpremios, #spremios {
+  overflow-x: auto;
+}
+
+#tpremios caption, #spremios caption {
+  color: #2c3e50;
+  font-size: 1.1em;
+  font-weight: 600;
+}
+
+#tpremios thead, #spremios thead {
+  background-color: #edf2f5;
+  color: #2c3e50;
+}
+
+#tpremios td, #spremios td {
+  font-variant-numeric: tabular-nums;
+}
+
+#resumen, #sresumen {
+  max-width: 75ch;
+  line-height: 1.6;
+}
+
+@media (max-width: 767px) {
+  .tab-pane p {
+    text-align: left;
+    overflow-wrap: break-word;
+  }
+
+  .nav-tabs > li > a {
+    padding: 10px;
+  }
+
+  #puerta .btn {
+    padding: 10px 8px;
+  }
+}
