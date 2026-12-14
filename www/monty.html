@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Concurso de Monty Hall</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #2c3e50;
+      font:
+        16px/1.55 Lato,
+        "Segoe UI",
+        sans-serif;
+    }
+    header {
+      background: #2c3e50;
+      color: white;
+    }
+    nav,
+    main,
+    footer {
+      width: min(1150px, 93%);
+      margin: auto;
+    }
+    nav,
+    .row,
+    #doors,
+    #actions {
+      display: flex;
+      align-items: center;
+    }
+    nav span {
+      font-size: 20px;
+      margin-right: 32px;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: white;
+      font: inherit;
+      color: inherit;
+      border: 1px solid #becbd1;
+      border-radius: 4px;
+      padding: 8px 16px;
+    }
+    nav button {
+      background: none;
+      border: 0;
+      border-radius: 0;
+      padding: 19px 18px;
+      font-size: 15px;
+    }
+    nav button.active {
+      background: #192733;
+    }
+    nav button:hover {
+      color: #70e2cc;
+    }
+    main {
+      padding: 40px 0 52px;
+    }
+    h1,
+    h2 {
+      font-weight: 400;
+      margin: 0 0 12px;
+      line-height: 1.3;
+    }
+    h1 {
+      font-size: 32px;
+    }
+    h2 {
+      font-size: 22px;
+    }
+    p {
+      margin: 0 0 22px;
+    }
+    a,
+    .reset {
+      color: #007968;
+      text-decoration: none;
+    }
+    a:hover,
+    .reset:hover {
+      text-decoration: underline;
+    }
+    footer {
+      border-top: 1px solid #dfe5e7;
+      padding: 18px 0;
+      font-size: 14px;
+      color: #586b77;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 5%;
+    }
+    aside {
+      padding-left: 28px;
+      border-left: 1px solid #dde5e8;
+    }
+    .row {
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #round,
+    small {
+      font-size: 14px;
+      color: #576b78;
+    }
+    #doors {
+      justify-content: space-evenly;
+      background: linear-gradient(#f6f8f9 89%, #d1dadd 89%, #edf1f2 90%);
+      border: 1px solid #dce4e8;
+      border-radius: 4px;
+      padding: 42px 0 0;
+      align-items: end;
+    }
+    .door {
+      width: 24%;
+      max-width: 144px;
+      aspect-ratio: 0.57;
+      position: relative;
+      perspective: 700px;
+      border: 5px solid #304658;
+      border-bottom: 0;
+      border-radius: 2px 2px 0 0;
+      box-shadow:
+        0 0 0 2px #cbd4da,
+        4px 3px 7px #21334529;
+      background: #172b3b;
+      margin-bottom: 5%;
+      padding: 0;
+      color: white;
+      opacity: 1;
+    }
+    .door:disabled {
+      cursor: default;
+    }
+    .face {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, #4c7387, #395c71);
+      transform-origin: left;
+      transition: transform 0.35s;
+      backface-visibility: hidden;
+    }
+    .face:before,
+    .face:after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      top: 8%;
+      height: 39%;
+      border: 2px solid;
+      border-color: #263e505e #ffffff40 #ffffff40 #263e505e;
+      box-shadow: inset 2px 2px 4px #182f4133;
+    }
+    .face:after {
+      top: 59%;
+      height: 30%;
+    }
+    .face b {
+      position: absolute;
+      top: 17%;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      font: 400 clamp(22px, 3vw, 36px) Georgia;
+    }
+    .face b:after {
+      content: "";
+      position: absolute;
+      top: 40%;
+      right: 7%;
+      width: 10%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff5cd, #c09c54 65%);
+      box-shadow: 1px 2px 3px #162334;
+    }
+    .door:enabled:hover .face,
+    .picked .face {
+      background: #177e72;
+    }
+    .picked {
+      outline: 3px solid #159980;
+      outline-offset: 4px;
+    }
+    .opened .face {
+      transform: rotateY(-94deg);
+    }
+    .prize {
+      font-size: clamp(28px, 5vw, 62px);
+    }
+    #actions {
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .cta {
+      background: #087e6b;
+      color: white;
+      border-color: #087e6b;
+    }
+    .cta:hover {
+      background: #066352;
+    }
+    .reset {
+      font-size: 14px;
+      border: 0;
+      padding: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      margin: 18px 0;
+    }
+    td,
+    th {
+      text-align: right;
+      border-bottom: 1px solid #dce3e6;
+      padding: 11px 5px;
+    }
+    th {
+      font-weight: 600;
+      background: #f4f7f8;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    aside p {
+      font-size: 15px;
+      margin: 30px 0 12px;
+    }
+    aside h2 {
+      margin: 0;
+    }
+    .panel,
+    article {
+      max-width: 800px;
+    }
+    .bar {
+      height: 20px;
+      background: #eef2f4;
+      margin: 8px 0 24px;
+    }
+    .bar div {
+      height: 100%;
+    }
+    #chart {
+      margin-top: 30px;
+    }
+    select {
+      margin: 4px 10px 4px 0;
+    }
+    details {
+      border-top: 1px solid #ddd;
+      margin: 22px 0;
+      padding: 14px 0;
+    }
+    summary {
+      cursor: pointer;
+      color: #007968;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      aside {
+        border: 0;
+        padding: 0;
+      }
+      nav {
+        flex-wrap: wrap;
+      }
+      nav span {
+        width: 100%;
+        padding-top: 10px;
+      }
+      nav button {
+        padding: 12px 1.7%;
+        font-size: clamp(12px, 3.55vw, 15px);
+      }
+      main {
+        padding: 24px 0;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      .face b {
+        font-size: clamp(19px, 5.4vw, 36px);
+      }
+      button,
+      select {
+        font-size: 14px;
+        padding: 8px;
+      }
+      #doors {
+        padding-top: 24px;
+      }
+      td,
+      th {
+        font-size: 14px;
+        padding: 9px 3px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
+    #round {
+      white-space: nowrap;
+    }
+    aside {
+      min-width: 0;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #159980;
+      outline-offset: 3px;
+    }
+    @media (max-width: 440px) {
+      nav button {
+        padding-inline: 1.25%;
+      }
+      td,
+      th {
+        font-size: clamp(11px, 3.55vw, 14px);
+        padding: 9px 2px;
+      }
+      .row h1 {
+        font-size: 22px;
+      }
+      #round {
+        font-size: 12px;
+      }
+      #actions {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <span>Concurso de Monty Hall</span><button>Introducción</button
+      ><button class="active">¡Juega!</button><button>Simulación</button
+      ><button>Créditos</button>
+    </nav>
+  </header>
+  <main>
+    <section hidden>
+      <article>
+        <h1><em>Let's make a deal</em></h1>
+        <p>
+          En el concurso de Monty Hall eliges una de tres puertas. El objetivo
+          es encontrar el coche. Una vez que has elegido, el presentador abre
+          otra puerta y te enseña una cabra.
+        </p>
+        <p>
+          Quedan dos puertas cerradas. ¿Te conviene cambiar de puerta o mantener
+          tu elección?
+        </p>
+        <button class="cta" onclick="tabs[1].click()">Jugar</button>
+        <details>
+          <summary>Ver la explicación</summary>
+          <h2>Todo depende de tu primera elección.</h2>
+          <p>
+            El coche se coloca al azar. Monty sabe dónde está y siempre abre una
+            puerta con una cabra entre las que descartaste. Después te ofrece
+            cambiar.
+          </p>
+          <p>
+            <b>Si elegiste el coche (1 de 3)</b>, cambiar te hace perder. Monty
+            podía mostrar cualquiera de las dos cabras.
+          </p>
+          <p>
+            <b>Si elegiste una cabra (2 de 3)</b>, Monty solo puede mostrar la
+            otra cabra. La puerta que queda es la del coche.
+          </p>
+          <h2>Cambiar gana 2 de cada 3 veces, en promedio.</h2>
+          <button class="cta" onclick="tabs[2].click()">
+            Comprobarlo en el simulador
+          </button>
+        </details>
+      </article>
+    </section>
+    <section>
+      <div class="layout">
+        <div>
+          <div aria-live="polite">
+            <div class="row">
+              <h1 id="title"></h1>
+              <span id="round"></span>
+            </div>
+            <p id="hint"></p>
+          </div>
+          <div id="doors"></div>
+          <div id="actions"></div>
+        </div>
+        <aside>
+          <div class="row">
+            <h2>Resultados</h2>
+            <button class="reset" id="reset">Reiniciar</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Estrategia</th>
+                <th>Partidas</th>
+                <th>Coches</th>
+                <th>Aciertos</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="stays"></tr>
+              <tr id="switches"></tr>
+            </tbody>
+          </table>
+          <small>Se cuentan las partidas terminadas en esta sesión.</small>
+          <p>¿Qué ocurre si repites el juego 1.000 veces?</p>
+          <button class="cta" onclick="tabs[2].click()">
+            Ir a la simulación
+          </button>
+        </aside>
+      </div>
+    </section>
+    <section hidden>
+      <h1>Simulación</h1>
+      <p>Compara las dos estrategias en las mismas partidas.</p>
+      <div class="panel">
+        <label
+          >Número de partidas
+          <select id="count">
+            <option>100</option>
+            <option selected value="1000">1.000</option>
+            <option value="10000">10.000</option>
+            <option value="100000">100.000</option>
+          </select></label
+        ><button class="cta" id="run">Simular</button>
+        <div id="chart" aria-live="polite"></div>
+      </div>
+    </section>
+    <section hidden>
+      <h1>Créditos</h1>
+      <p>
+        Adaptación en HTML del
+        <a href="https://elcano.shinyapps.io/monty_hall/"
+          >Concurso de Monty Hall</a
+        >
+        de Emilio López Cano (2020).
+      </p>
+      <a href="https://github.com/emilopezcano/monty_hall"
+        >Código de la aplicación original en R Shiny</a
+      >
+    </section>
+  </main>
+  <footer>
+    Basado en la
+    <a href="https://elcano.shinyapps.io/monty_hall/"
+      >aplicación de Emilio López Cano</a
+    >
+    (2020)
+  </footer>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      tabs = [...document.querySelectorAll("nav button")],
+      ids = [0, 1, 2],
+      random = (n) => Math.floor(Math.random() * n);
+    tabs.forEach(
+      (b, i) =>
+        (b.onclick = () =>
+          tabs.forEach((_, j) => {
+            tabs[j].classList.toggle("active", i === j);
+            tabs[j].setAttribute("aria-pressed", String(i === j));
+            document.querySelectorAll("section")[j].hidden = i !== j;
+          })),
+    );
+    tabs[1].click();
+    let car, first, other, stats;
+    function scores() {
+      stats.forEach(
+        ([w, n], i) =>
+          ($(i ? "switches" : "stays").innerHTML =
+            "<td>" +
+            (i ? "Cambiar" : "Mantener") +
+            "</td><td>" +
+            n +
+            "</td><td>" +
+            w +
+            "</td><td>" +
+            (n
+              ? ((100 * w) / n).toLocaleString("es-ES", {
+                  maximumFractionDigits: 1,
+                }) + " %"
+              : "—") +
+            "</td>"),
+      );
+    }
+    function start() {
+      car = random(3);
+      first = null;
+      $("round").textContent = "Partida " + (stats[0][1] + stats[1][1] + 1);
+      $("title").textContent = "Elige una puerta";
+      $("hint").textContent =
+        "Detrás de una puerta hay un coche. Detrás de las otras dos hay una cabra.";
+      $("actions").textContent = "";
+      $("doors").replaceChildren();
+      ids.forEach((i) => {
+        let b = document.createElement("button");
+        b.className = "door";
+        b.setAttribute("aria-label", "Puerta " + (i + 1));
+        b.innerHTML =
+          '<span class="prize"></span><span class="face"><b>' +
+          (i + 1) +
+          "</b></span>";
+        b.onclick = () => choose(i);
+        $("doors").append(b);
+      });
+    }
+    const door = (i) => $("doors").children[i];
+    function reveal(i) {
+      door(i).firstChild.textContent = i === car ? "🚗" : "🐐";
+      door(i).classList.add("opened");
+      door(i).setAttribute(
+        "aria-label",
+        "Puerta " + (i + 1) + (i === car ? ", coche" : ", cabra"),
+      );
+    }
+    function choose(i) {
+      if (first !== null) return;
+      first = i;
+      let pool = ids.filter((j) => j !== i && j !== car),
+        open = pool[random(pool.length)];
+      other = ids.find((j) => j !== i && j !== open);
+      ids.forEach((j) => (door(j).disabled = true));
+      door(i).classList.add("picked");
+      reveal(open);
+      $("title").textContent = "¿Te quedas o cambias?";
+      $("hint").textContent =
+        "Elegiste la puerta " +
+        (i + 1) +
+        ". Monty sabe dónde está el coche y te muestra una cabra en la " +
+        (open + 1) +
+        ".";
+      $("actions").innerHTML =
+        '<button onclick="finish(0)">Mantener la ' +
+        (i + 1) +
+        '</button><button class="cta" onclick="finish(1)">Cambiar a la ' +
+        (other + 1) +
+        "</button>";
+    }
+    function finish(s) {
+      if (first === null) return;
+      let final = s ? other : first,
+        win = final === car;
+      first = null;
+      stats[s][0] += Number(win);
+      stats[s][1]++;
+      scores();
+      ids.forEach((i) => {
+        door(i).classList.toggle("picked", i === final);
+        reveal(i);
+      });
+      $("title").textContent = win
+        ? "Has ganado el coche"
+        : "Has encontrado una cabra";
+      $("hint").textContent =
+        (s ? "Cambiaste a" : "Mantuviste") +
+        " la puerta " +
+        (final + 1) +
+        ". El coche estaba en la " +
+        (car + 1) +
+        ".";
+      $("actions").innerHTML =
+        '<button class="cta" onclick="start()">Volver a jugar</button>';
+    }
+    $("reset").onclick = () => {
+      stats = [
+        [0, 0],
+        [0, 0],
+      ];
+      scores();
+      start();
+    };
+    $("reset").click();
+    $("run").onclick = () => {
+      let n = +$("count").value,
+        w = 0;
+      // Cambiar gana exactamente cuando la primera elección falla.
+      for (let i = 0; i < n; i++) w += Number(random(3) !== random(3));
+      $("chart").innerHTML =
+        [w, n - w]
+          .map(
+            (x, i) =>
+              '<div class="row"><b>' +
+              (i ? "Mantener" : "Cambiar") +
+              "</b><span>" +
+              x +
+              " de " +
+              n +
+              " · " +
+              ((100 * x) / n).toLocaleString("es-ES") +
+              ' %</span></div><div class="bar"><div style="width:' +
+              (100 * x) / n +
+              "%;background:" +
+              (i ? "#344f65" : "#148874") +
+              '"></div></div>',
+          )
+          .join("") +
+        "La teoría predice un 66,67 % al cambiar y un 33,33 % al mantener. Los resultados varían en cada simulación.";
+    };
+    $("count").onchange = () => $("chart").replaceChildren();
+  </script>
+</html>
