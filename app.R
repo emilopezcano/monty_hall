@@ -141,6 +141,7 @@ server <- function(input, output, session) {
                  })
     observeEvent(input$btnPremio,
                  {
+                     cambiar(isTRUE(input$cambio))
                      fase(4)
                      if(cambiar()){
                          if (premios()[as.numeric(input$puerta)] == "cabra"){
@@ -189,12 +190,6 @@ server <- function(input, output, session) {
     observe({
         req(input$puerta)
         if(input$puerta > 0) fase(2)
-    })
-    observe({
-        req(input$cambio)
-        if(input$cambio) {
-            cambiar(TRUE)
-        } 
     })
     ## oJuego ----
     output$uipuerta <- renderUI({
